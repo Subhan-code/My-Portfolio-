@@ -220,7 +220,7 @@ const page = ({ title, description, canonical, ld, body }: { title: string; desc
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="/Favicon.png" />
-  <link rel="alternate" type="text/markdown" title="LLM-readable summary" href="/llms.txt" />
+  <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
   <style>${PAGE_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>

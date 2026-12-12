@@ -33,7 +33,7 @@
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-  <link rel="alternate" type="text/markdown" title="LLM-readable summary" href="/llms.txt" />
+  <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
   <!-- One connected graph: who (Person), where (WebSite, ProfilePage), what (projects, writing) -->
   <script type="application/ld+json">
   {
@@ -259,8 +259,7 @@
   <div id="root">
     <!--
       Static copy of the page for crawlers and AI engines that don't run JavaScript.
-      Same words as the live page; React replaces it on mount. Hidden for a moment so
-      visitors never see it flash; without JavaScript it fades in.
+      Same words as the live page; React replaces it on mount.
     -->
     <!-- SEO-BODY:START -->
     <main class="seo-fallback">
@@ -304,7 +303,7 @@
     <!-- SEO-BODY:END -->
   </div>
   <style>
-    .seo-fallback { max-width: 680px; margin: 0 auto; padding: 128px 24px 64px; color: #a1a1a1; font: 15px/24px Inter, system-ui, sans-serif; opacity: 0; animation: seo-in .3s ease-out 1.5s forwards; }
+    .seo-fallback { max-width: 680px; margin: 0 auto; padding: 128px 24px 64px; color: #a1a1a1; font: 15px/24px Inter, system-ui, sans-serif; }
     .seo-fallback h1, .seo-fallback h2, .seo-fallback h3, .seo-fallback strong { color: #fafafa; font-weight: 600; }
     .seo-fallback h1 { font-size: 28px; line-height: 34px; margin: 0 0 12px; }
     .seo-fallback h2 { font-size: 17px; margin: 40px 0 12px; }
@@ -313,7 +312,6 @@
     .seo-fallback li { margin: 6px 0; }
     .seo-fallback a { color: #fafafa; text-underline-offset: 4px; }
     .seo-fallback pre { background: #171717; color: #fafafa; border-radius: 16px; padding: 20px; overflow-x: auto; font-size: 13px; }
-    @keyframes seo-in { to { opacity: 1; } }
   </style>
   <script type="module" src="/index.tsx"></script>
 </body>
