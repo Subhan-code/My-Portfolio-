@@ -2,6 +2,8 @@
 
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import "./KanbanBoard.css";
+import { createButterflySwarm } from "./kanbanButterflies";
+import { cardGardenSVG } from "./crayonGarden";
 
 type ColId = "todo" | "progress" | "review" | "done";
 type Priority = "low" | "medium" | "high";
@@ -1803,210 +1805,30 @@ export function KanbanBoard({ onNavigate }: { onNavigate?: (view: string) => voi
 
     /* ---------------- Butterflies ---------------- */
     const fx = q<HTMLDivElement>("#fx");
-    const HUES = [
-      { hi: "#fffdf3", lo: "#f5d993", vein: "#fff8e2", ant: "#e3cf9c", glow: "rgba(255,232,160,0.9)" },
-      { hi: "#ffffff", lo: "#cfe3ff", vein: "#ffffff", ant: "#c4d8f2", glow: "rgba(165,205,255,0.95)" },
-      { hi: "#c4e8ff", lo: "#3f8ef0", vein: "#e0f3ff", ant: "#86b8ee", glow: "rgba(110,180,255,0.9)" },
-      { hi: "#f7f2ff", lo: "#9b95ff", vein: "#ffffff", ant: "#b8afff", glow: "rgba(150,135,255,0.95)" },
-    ];
-    const PICK = [0, 1, 1, 2, 2, 3];
-    let bid = 0;
-
-    function butterflySVG(c: (typeof HUES)[number]) {
-      const id = "b" + bid++;
-      const upper = "M0 -1 C -1 -8 -6 -17 -14 -18 C -19 -18 -21 -13 -19 -8 C -17 -3 -9 0 0 0 Z";
-      const lower = "M0 0 C -5 1 -12 3 -13 8 C -14 12 -11 15 -7 13 C -3 11 -1 6 0 1 Z";
-      const wing = `
-        <path d="${upper}" fill="url(#${id}g)"/>
-        <path d="${lower}" fill="url(#${id}g)"/>
-        <path d="M-1 -1 C -5 -6 -9 -11 -13 -15 M-1 -.5 C -6 -3 -12 -6 -17 -9 M-1 1 C -4 4 -7 8 -9 11" stroke="${c.vein}" stroke-width=".55" opacity=".45" fill="none" stroke-linecap="round"/>
-        <ellipse cx="-12" cy="-10" rx="3.2" ry="2.2" fill="${c.vein}" opacity=".35" transform="rotate(-35 -12 -10)"/>`;
-      return `<svg viewBox="-26 -22 52 44">
-        <defs>
-          <radialGradient id="${id}g" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="21">
-            <stop offset="0" stop-color="${c.hi}"/>
-            <stop offset=".55" stop-color="${c.hi}" stop-opacity=".97"/>
-            <stop offset="1" stop-color="${c.lo}" stop-opacity=".9"/>
-          </radialGradient>
-          <filter id="${id}n" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".3"/></filter>
-          <filter id="${id}f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.9"/></filter>
-        </defs>
-        <g class="wing" filter="url(#${id}f)" opacity=".9"><g transform="scale(.9)">${wing}</g></g>
-        <g class="wing" filter="url(#${id}n)"><g transform="scale(-1.04 1.04)">${wing}</g></g>
-        <ellipse cx="0" cy="1" rx="1.1" ry="5.6" fill="${c.lo}" opacity=".85"/>
-        <path d="M-.3 -4.5 C -1.6 -9 -3.4 -12 -5 -13 M.3 -4.5 C 1.6 -9 3.4 -12 5 -13" stroke="${c.ant}" stroke-width=".45" fill="none" stroke-linecap="round"/>
-      </svg>`;
-    }
-
-    function drift(
-      node: HTMLElement,
-      p: {
-        x: number;
-        y: number;
-        vx: number;
-        vy: number;
-        size: number;
-        butterfly?: boolean;
-        life: number;
-        phase: number;
-        freq: number;
-        delay: number;
-        spin?: number;
-        half: number;
-        halfY: number;
-      }
-    ) {
-      const born = performance.now() + p.delay;
-      let last = born;
-      let rot = p.butterfly ? 0 : Math.random() * 360;
-      node.style.opacity = "0";
-      function step(now: number) {
-        if (destroyed) return;
-        if (now < born) {
-          scheduleFrame(step);
-          return;
-        }
-        const age = now - born;
-        const dt = clamp((now - last) / 16.667, 0, 2.5);
-        last = now;
-        if (age > p.life) {
-          node.remove();
-          return;
-        }
-        p.vx += Math.sin(age * p.freq + p.phase) * (p.butterfly ? 0.09 : 0.03) * dt;
-        p.vy += (-0.028 + Math.cos(age * p.freq * 1.6 + p.phase) * 0.035) * dt;
-        p.vx *= Math.pow(0.982, dt);
-        p.vy *= Math.pow(0.982, dt);
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        if (p.butterfly) rot += (clamp(p.vx * 12, -30, 30) - rot) * 0.08 * dt;
-        else rot += (p.spin || 0) * dt;
-        const t = age / p.life;
-        const pop = Math.min(1, age / 320);
-        const s = p.size * (0.5 + 0.5 * (1 - Math.pow(1 - pop, 3)));
-        let o = t > 0.65 ? (1 - t) / 0.35 : pop;
-        if (!p.butterfly) o *= 0.55 + 0.45 * Math.sin(age * 0.02 + p.phase);
-        node.style.opacity = String(Math.max(0, o));
-        node.style.transform = `translate3d(${p.x - p.half}px, ${p.y - p.halfY}px, 0) rotate(${rot}deg) scale(${s})`;
-        scheduleFrame(step);
-      }
-      scheduleFrame(step);
-    }
+    const swarm = createButterflySwarm({
+      container: fx,
+      scheduleFrame,
+      isDestroyed: () => destroyed,
+    });
+    if (!REDUCED) swarm.warm();
 
     function celebrate(el: HTMLElement) {
       if (REDUCED) return;
       const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-
       const bloom = document.createElement("div");
       bloom.className = "bloom";
-      bloom.style.left = cx + "px";
-      bloom.style.top = cy + "px";
+      bloom.style.left = r.left + r.width / 2 + "px";
+      bloom.style.top = r.top + r.height / 2 + "px";
       fx.appendChild(bloom);
       bloom.addEventListener("animationend", () => bloom.remove(), {
         once: true,
         signal,
       });
-
-      const n = 5;
-      const glowing = new Set([(Math.random() * n) | 0, (Math.random() * n) | 0]);
-      for (let i = 0; i < n; i++) {
-        const c = HUES[PICK[(Math.random() * PICK.length) | 0]];
-        const depth = Math.random();
-        const size = 0.6 + depth * 0.8;
-        const blur =
-          depth > 0.85
-            ? (depth - 0.85) * 8
-            : depth < 0.25
-            ? (0.25 - depth) * 4
-            : 0;
-        const b = document.createElement("div");
-        b.className = "bfly";
-        b.innerHTML = butterflySVG(c);
-        b.style.setProperty("--flap", 540 + Math.random() * 240 + "ms");
-        const halo = glowing.has(i)
-          ? ` drop-shadow(0 0 6px ${c.glow.replace(/[\d.]+\)$/, "0.35)")})`
-          : "";
-        const f = `${blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : ""}${halo}`.trim();
-        (b.firstElementChild as HTMLElement).style.filter = f || "none";
-        b.style.zIndex = String(Math.round(depth * 10));
-        fx.appendChild(b);
-        const angle =
-          ((-90 + (i - (n - 1) / 2) * 20 + (Math.random() * 16 - 8)) * Math.PI) /
-          180;
-        const speed = 1.3 + Math.random() * 1.5;
-        drift(b, {
-          x: r.left + r.width * (0.15 + Math.random() * 0.7),
-          y: r.top + r.height * (0.25 + Math.random() * 0.5),
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size,
-          butterfly: true,
-          life: 3000 + Math.random() * 1500,
-          phase: Math.random() * Math.PI * 2,
-          freq: 0.0018 + Math.random() * 0.0018,
-          delay: i * 80,
-          half: 28,
-          halfY: 23,
-        });
-      }
-
-      for (let i = 0; i < 10; i++) {
-        const c = HUES[PICK[(Math.random() * PICK.length) | 0]];
-        const e = document.createElement("div");
-        e.className = "ember";
-        e.style.background = c.hi;
-        fx.appendChild(e);
-        drift(e, {
-          x: r.left + Math.random() * r.width,
-          y: r.top + r.height * (0.3 + Math.random() * 0.6),
-          vx: (Math.random() - 0.5) * 1,
-          vy: -0.4 - Math.random() * 1.1,
-          size: 0.35 + Math.random() * 0.75,
-          life: 1800 + Math.random() * 1800,
-          phase: Math.random() * Math.PI * 2,
-          freq: 0.003 + Math.random() * 0.003,
-          delay: Math.random() * 400,
-          spin: 0,
-          half: 2,
-          halfY: 2,
-        });
-      }
+      swarm.release(el, 9 + ((Math.random() * 4) | 0));
     }
 
     /* ---------------- Garden ---------------- */
-    const VINE = "#3d5cff";
-    const ROSE = ["#ef3b2d", "#ef3b2d", "#f0533f", "#e83a5a"];
-    const SWIRL = "#ffd8c4";
-    const INK = "#0a0a0a";
     const SVGNS = "http://www.w3.org/2000/svg";
-
-    const bez = (p0: number[], p1: number[], p2: number[], p3: number[], t: number) => {
-      const u = 1 - t;
-      return [
-        u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-        u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
-      ];
-    };
-
-    function blob(r: number, rand: () => number) {
-      const pts = Array.from({ length: 9 }, (_, i) => {
-        const a = (i / 9) * Math.PI * 2;
-        const rr = r * (0.82 + rand() * 0.36);
-        return [Math.cos(a) * rr, Math.sin(a) * rr];
-      });
-      const n = pts.length;
-      let d = `M${f1(pts[0][0])},${f1(pts[0][1])}`;
-      for (let i = 0; i < n; i++) {
-        const p0 = pts[(i - 1 + n) % n];
-        const p1 = pts[i];
-        const p2 = pts[(i + 1) % n];
-        const p3 = pts[(i + 2) % n];
-        d += ` C${f1(p1[0] + (p2[0] - p0[0]) / 6)},${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)},${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])},${f1(p2[1])}`;
-      }
-      return d + "Z";
-    }
 
     function drawGarden(card: HTMLElement, seed: number, animate: boolean) {
       card.querySelector(".garden")?.remove();
@@ -2015,88 +1837,20 @@ export function KanbanBoard({ onNavigate }: { onNavigate?: (view: string) => voi
       const w = card.offsetWidth;
       const h = card.offsetHeight;
       const svg = document.createElementNS(SVGNS, "svg");
-      svg.setAttribute("class", "garden");
+      svg.setAttribute("class", "garden cg");
       svg.setAttribute("aria-hidden", "true");
 
-      const anchors: (() => [number[], number[], number[]])[] = [
-        () => [[w, h * (0.25 + rand() * 0.5)], [1, 0], [0, rand() < 0.5 ? 1 : -1]],
-        () => [[0, h * (0.25 + rand() * 0.5)], [-1, 0], [0, rand() < 0.5 ? 1 : -1]],
-        () => [[w * (0.62 + rand() * 0.3), 0], [0, -1], [rand() < 0.6 ? -1 : 1, 0]],
-        () => [[w * (0.08 + rand() * 0.3), h], [0, 1], [rand() < 0.6 ? 1 : -1, 0]],
-        () => [[w * (0.1 + rand() * 0.25), 0], [0, -1], [1, 0]],
-      ];
-      const order = anchors
-        .map((_, i) => i)
-        .sort(() => rand() - 0.5)
-        .slice(0, 3);
-      let html = "";
-
-      order.forEach((ai, v) => {
-        const [Ppt, N, T] = anchors[ai]();
-        const out = 14 + rand() * 14;
-        const along = 36 + rand() * 40;
-        const p0 = [Ppt[0] - N[0] * 8, Ppt[1] - N[1] * 8];
-        const p1 = [
-          Ppt[0] + N[0] * out * 0.9 + T[0] * along * 0.15,
-          Ppt[1] + N[1] * out * 0.9 + T[1] * along * 0.15,
-        ];
-        const p2 = [
-          Ppt[0] + N[0] * out * 1.2 + T[0] * along * 0.6,
-          Ppt[1] + N[1] * out * 1.2 + T[1] * along * 0.6,
-        ];
-        const p3 = [
-          Ppt[0] + N[0] * out * 0.7 + T[0] * along,
-          Ppt[1] + N[1] * out * 0.7 + T[1] * along,
-        ];
-        const curlR = 5 + rand() * 3;
-        const dir = rand() < 0.5 ? 1 : -1;
-        const cx = p3[0] + T[0] * curlR;
-        const cy = p3[1] + T[1] * curlR;
-        const a0 = Math.atan2(-T[1], -T[0]);
-        let curl = "";
-        for (let i = 1; i <= 12; i++) {
-          const t = i / 12;
-          const a = a0 + t * Math.PI * 2.2 * dir;
-          const rr = curlR * (1 - t * 0.75);
-          curl += ` L${f1(cx + Math.cos(a) * rr)},${f1(cy + Math.sin(a) * rr)}`;
-        }
-        const vineD = `M${f1(p0[0])},${f1(p0[1])} C${f1(p1[0])},${f1(p1[1])} ${f1(p2[0])},${f1(p2[1])} ${f1(p3[0])},${f1(p3[1])}${curl}`;
-        html += `<path class="vine" d="${vineD}" fill="none" stroke="${VINE}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-        const delay = v * 220;
-
-        [0.38, 0.68].forEach((t, li) => {
-          const p = bez(p0, p1, p2, p3, t);
-          const qPt = bez(p0, p1, p2, p3, t + 0.02);
-          const ang =
-            (Math.atan2(qPt[1] - p[1], qPt[0] - p[0]) * 180) / Math.PI +
-            (li % 2 ? 48 : -48) * (rand() < 0.5 ? 1 : -1);
-          const s = 0.85 + rand() * 0.4;
-          html += `<g class="leaf" data-d="${delay + 260 + li * 140}" transform="translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(ang)}) scale(${f1(s)})"><g class="grow">
-            <path d="M0 0 C3 -5.5 10 -6.5 15 0 C10 6.5 3 5.5 0 0Z" fill="${VINE}"/>
-            <path d="M1.5 0 L12.5 0" stroke="${INK}" stroke-width=".9" stroke-linecap="round"/></g></g>`;
-        });
-
-        const rp = bez(p0, p1, p2, p3, 0.86 + rand() * 0.1);
-        const isRose = rand() < 0.75 || v === 0;
-        const r = isRose ? 10 + rand() * 5 : 3.5;
-        const rot = f1(rand() * 360);
-        html += `<g class="rose" data-d="${delay + 520}" transform="translate(${f1(rp[0] + N[0] * 3)} ${f1(rp[1] + N[1] * 3)}) rotate(${rot})"><g class="grow">
-          <path d="${blob(r, rand)}" fill="${ROSE[(rand() * ROSE.length) | 0]}"/>
-          ${isRose ? `<path d="${spiral(r * 0.62, 2.2)}" fill="none" stroke="${SWIRL}" stroke-width=".9" stroke-linecap="round"/>
-          <path d="M${f1(-r * 0.6)},${f1(r * 0.5)} q${f1(r * 0.2)},${f1(-r * 0.18)} ${f1(r * 0.4)},0 t${f1(r * 0.4)},0" fill="none" stroke="${SWIRL}" stroke-width=".8" stroke-linecap="round"/>` : ""}
-        </g></g>`;
-      });
-
+      const html = cardGardenSVG(w, h, rand);
       svg.innerHTML = html;
       card.prepend(svg);
       if (!animate || REDUCED) return;
 
-      svg.querySelectorAll<SVGPathElement>(".vine").forEach((path, i) => {
+      svg.querySelectorAll<SVGPathElement>(".vine").forEach((path) => {
         const len = path.getTotalLength();
         path.style.strokeDasharray = String(len);
         path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
           duration: 900,
-          delay: i * 220,
+          delay: +(path.closest("[data-d]")?.getAttribute("data-d") || 0),
           easing: "cubic-bezier(0.45, 0, 0.2, 1)",
           fill: "backwards",
         });
@@ -2206,6 +1960,7 @@ export function KanbanBoard({ onNavigate }: { onNavigate?: (view: string) => voi
       fillHeat(state.completed, state.completed, 0);
       if (name === "garden") drawGardens(true);
       if (name === "butterflies") celebrate(btn);
+      else swarm.clear();
       if (state.completed > 0) completeTask(false);
       announce(`Theme: ${name}`);
     }

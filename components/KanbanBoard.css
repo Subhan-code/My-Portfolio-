@@ -260,15 +260,63 @@ body.kb-dragging, body.kb-dragging * { cursor: grabbing !important; user-select:
 
 /* Butterflies */
 .kb-root .fx { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
-.kb-root .bfly { position: absolute; left: 0; top: 0; width: 56px; height: 46px; will-change: transform, opacity; }
-.kb-root .bfly svg { width: 100%; height: 100%; overflow: visible; }
-.kb-root .bfly .wing { transform-box: view-box; transform-origin: 50% 50%; animation: kbFlap var(--flap, 640ms) cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+.kb-root .rbf { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 50% 43.94%; will-change: transform, opacity; opacity: 0; }
+.kb-root .rbf-tilt { position: relative; width: 100%; height: 100%; transform: perspective(450px) rotateX(24deg); transform-origin: 50% 43.94%; }
+.kb-root .rbf img { position: absolute; top: 0; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; backface-visibility: visible; }
+.kb-root .rbf-w { width: 50%; will-change: transform; }
+.kb-root .rbf-l { left: 0; transform-origin: 100% 43.94%; }
+.kb-root .rbf-r { left: 50%; transform-origin: 0% 43.94%; }
+.kb-root .rbf-b { left: 38.89%; width: 22.22%; }
+.kb-root .rbf-sh { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,10,6,0.9), rgba(20,10,6,0.45) 55%, transparent); filter: blur(3px); opacity: 0; will-change: transform, opacity; }
+.kb-root .rbf-em { position: absolute; inset: 0; }
+.kb-root .rbf-flower { position: absolute; z-index: 0; pointer-events: none; }
+.kb-root .rbf-flower svg { width: 100%; height: 100%; overflow: visible; }
+.kb-root .rbf-flower .rose .grow { transition: transform 800ms cubic-bezier(0.5, 0, 0.75, 0); }
+.kb-root .rbf-flower.is-wilting { opacity: 0; transition: opacity 700ms ease 250ms; }
+.kb-root .rbf-flower.is-wilting .rose .grow { transform: scale(0.3) rotate(40deg); }
+
+/* Crayon garden (shared by the garden theme and the butterflies' edge garden) */
+.kb-root .cg .grow { transform-box: fill-box; }
+.kb-root .cg .leaf .grow { transform-origin: 0% 50%; }
+.kb-root .cg .rose .grow { transform-origin: 50% 50%; }
+.kb-root .cg .cg-sway { transform-box: fill-box; transform-origin: 50% 50%; animation: cgSway var(--d, 4s) ease-in-out var(--l, 0s) infinite alternate; }
+.kb-root .cg .cg-flutter { transform-box: fill-box; transform-origin: 0% 50%; animation: cgFlutter var(--d, 3s) ease-in-out var(--l, 0s) infinite alternate; }
+.kb-root .cg .cg-spk { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: cgTwinkle var(--d, 3s) ease-in-out var(--l, 0s) infinite; }
+.kb-root .cg .cg-dot { animation-name: cgFloat; }
+.kb-root .cg .cg-curl { opacity: 0; animation: cgFade 900ms ease var(--l, 0s) forwards; }
+@keyframes cgSway { from { transform: rotate(-7deg) scale(0.97); } to { transform: rotate(7deg) scale(1.03); } }
+@keyframes cgFlutter { from { transform: rotate(-8deg) scaleY(0.92); } to { transform: rotate(6deg) scaleY(1.04); } }
+@keyframes cgTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  20% { opacity: 1; transform: scale(1.15) rotate(25deg); }
+  45% { opacity: 0.9; transform: scale(0.85) rotate(50deg); }
+  70% { opacity: 0.25; transform: scale(0.55) rotate(80deg); }
+}
+@keyframes cgFloat {
+  0%, 100% { opacity: 0; transform: translateY(3px) scale(0.6); }
+  25%, 65% { opacity: 1; transform: translateY(-3px) scale(1); }
+  85% { opacity: 0.4; transform: translateY(-6px) scale(0.8); }
+}
+@keyframes cgFade { to { opacity: 1; } }
+
+/* Crayon sparkles shed by flying butterflies */
+.kb-root .rbf-spk { position: absolute; left: 0; top: 0; width: 16px; height: 16px; z-index: 3; pointer-events: none; animation: rbfSpk var(--t, 1.2s) cubic-bezier(0.25, 0.6, 0.4, 1) forwards; }
+.kb-root .rbf-spk svg { width: 100%; height: 100%; overflow: visible; }
+@keyframes rbfSpk {
+  0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.2) rotate(0deg); }
+  22% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1.1) rotate(35deg); }
+  100% { opacity: 0; transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) scale(0.35) rotate(120deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-root .cg .cg-sway, .kb-root .cg .cg-flutter { animation: none; }
+  .kb-root .cg .cg-spk { animation: none; opacity: 0.85; }
+  .kb-root .cg .cg-curl { animation: none; opacity: 1; }
+}
 @keyframes kbFlap {
   0% { transform: scaleX(1); }
   40% { transform: scaleX(0.16); }
   75%, 100% { transform: scaleX(1); }
 }
-.kb-root .ember { position: absolute; left: 0; top: 0; width: 3px; height: 3px; border-radius: 50%; will-change: transform, opacity; filter: blur(0.6px); }
 .kb-root .bloom {
   position: absolute; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%;
   background: radial-gradient(circle, rgba(235,244,255,0.1) 0%, rgba(150,190,255,0.05) 35%, transparent 66%);
@@ -281,9 +329,6 @@ body.kb-dragging, body.kb-dragging * { cursor: grabbing !important; user-select:
 .kb-root[data-theme="garden"] .card.landed,
 .kb-root[data-theme="garden"] .card.completed-flash { animation: kbGlow 1400ms ease-out; }
 .kb-root .card:has(.garden):active { scale: none; }
-.kb-root .garden .grow { transform-box: fill-box; }
-.kb-root .garden .leaf .grow { transform-origin: 0% 50%; }
-.kb-root .garden .rose .grow { transform-origin: 50% 50%; }
 
 /* Theme switcher */
 .kb-root .themes {
